@@ -114,6 +114,12 @@ namespace AudioAnalyzer.Engine
 
         bool HalfSpeed { get; set; }
 
+        /// <summary>
+        /// prefer the faster of two tempi that differ by a factor of two (metal, blast beats).
+        /// Off: tempi near 120 BPM are preferred, fast music is often shown at half speed.
+        /// </summary>
+        bool FavorFastTempo { get; set; }
+
         void ResetBeatStatistics();
 
         #endregion

@@ -17,10 +17,6 @@ namespace AudioAnalyzer
             if (maxBpmEffective >= 30 && maxBpmEffective <= 300)
     		    maxBpmValue = (int)maxBpmEffective;
 
-            if (beatclearTimer != null)
-            {
-                beatclearTimer.Interval = (int)(60000 / maxBpmEffective);
-            }
 		}
 
 
