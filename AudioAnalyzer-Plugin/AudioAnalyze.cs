@@ -325,7 +325,7 @@ namespace AudioAnalyzer
         }
 
         /// <summary>
-        /// One analysis step: spectrum, onsets, tempo, level, output. Separate from the
+        /// One analysis step: spectrum, onsets, tempo, mood, level, output. Separate from the
         /// timer so a test harness can run it on recorded audio.
         /// </summary>
         internal void analysisTick()
@@ -345,6 +345,9 @@ namespace AudioAnalyzer
 
             // tempo from the onset envelope
             updateTempo();
+
+            // mood (key, chord, energy, ...)
+            updateMood();
 
             // level and spectrum on every tick
             sendLevel();
@@ -638,6 +641,7 @@ namespace AudioAnalyzer
         {
             resetStatistics();
             envelope.ResetLevels();
+            resetMood();
 
             AbstractSoundSource source = selectedDevice;
             if (source == null) return;
@@ -717,6 +721,7 @@ namespace AudioAnalyzer
                 }
 
                 resetStatistics();
+                resetMood();
             }
         }
 

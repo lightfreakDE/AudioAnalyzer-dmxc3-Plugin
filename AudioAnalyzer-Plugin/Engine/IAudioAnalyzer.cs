@@ -19,6 +19,9 @@ namespace AudioAnalyzer.Engine
         event EventHandler<SpectrumCountEventArgs> SpectrumLayoutChanged;
 
         event EventHandler BpmChanged;
+
+        /// <summary>new mood values are available (raised on every analysis step)</summary>
+        event EventHandler MoodChanged;
         event EventHandler RunningChanged;
 
         /// <summary>a setting was changed elsewhere - re-read what you display</summary>
@@ -31,6 +34,9 @@ namespace AudioAnalyzer.Engine
 
         /// <summary>tempo as sent to DMXControl: half / double speed applied, 0 while unknown</summary>
         double OutputBpm { get; }
+
+        /// <summary>key, chord, mood, energy and brightness of the music</summary>
+        MoodInfo Mood { get; }
 
         #endregion
 

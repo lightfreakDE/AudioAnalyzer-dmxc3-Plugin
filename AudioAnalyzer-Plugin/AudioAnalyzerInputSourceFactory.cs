@@ -29,8 +29,10 @@ namespace AudioAnalyzer
         private AAVolumeSource volL, volR;
         private AABeatSource beat;
         private AABpmSource bpm;
+        private AAMoodSource moodValue, energy, brightness, key, chord;
         private AAActiveSink activeSink;
         private readonly EventHandler _bpmChangedDelegate;
+        private readonly EventHandler _moodChangedDelegate;
 
         public AudioAnalyzerInputSourceFactory(IAudioAnalyzer analyzer)
         {
@@ -54,6 +56,9 @@ namespace AudioAnalyzer
 
             _bpmChangedDelegate = (s, args) => bpm?.SetBpm(_analyzer.OutputBpm);
             analyzer.BpmChanged += _bpmChangedDelegate;
+
+            _moodChangedDelegate = (s, args) => UpdateMood();
+            analyzer.MoodChanged += _moodChangedDelegate;
         }
 
         public async Task CreateInputs()
@@ -67,6 +72,13 @@ namespace AudioAnalyzer
 
                 bpm = new AABpmSource();
                 InputManager.getInstance().RegisterSource(bpm);
+
+                moodValue = new AAMoodSource("{F1905CBA-7D4B-4950-8F18-B3608DF391CC}", "Mood (0 = minor, 1 = major)", 0, 1, 0.5);
+                energy = new AAMoodSource("{3C8C2B9E-E45C-4978-854E-6DD9B5D19EF9}", "Energy", 0, 1, 0);
+                brightness = new AAMoodSource("{59A56A75-25AB-4EEF-A85A-D5B01A17D497}", "Brightness", 0, 1, 0);
+                key = new AAMoodSource("{C1B3EE24-532D-4FA4-94D8-ECED2B811294}", "Key (0 = C ... 11 = B, -1 = none)", -1, 11, -1);
+                chord = new AAMoodSource("{C5DBEE95-3FA4-49FE-8559-AD179ACEE733}", "Chord root (0 = C ... 11 = B, -1 = none)", -1, 11, -1);
+                InputManager.getInstance().RegisterSources(new[] { moodValue, energy, brightness, key, chord });
 
                 activeSink = new AAActiveSink(SetAnalysisActive);
                 InputManager.getInstance().RegisterSink(activeSink);
@@ -98,12 +110,23 @@ namespace AudioAnalyzer
 
                 beat = null;
                 bpm = null;
+                moodValue = energy = brightness = key = chord = null;
                 activeSink = null;
                 volL = null;
                 volR = null;
                 _spectrum.Clear();
                 _spectrumRight.Clear();
             });
+        }
+
+        private void UpdateMood()
+        {
+            MoodInfo m = _analyzer.Mood;
+            moodValue?.SetValue(m.Mood);
+            energy?.SetValue(m.Energy);
+            brightness?.SetValue(m.Brightness);
+            key?.SetValue(m.KeyRoot);
+            chord?.SetValue(m.ChordRoot);
         }
 
         /// <summary>
@@ -205,6 +228,7 @@ namespace AudioAnalyzer
             _analyzer.SpectrumChanged -= UpdateSpectrum;
             _analyzer.SpectrumLayoutChanged -= UpdateSpectrumInputs;
             _analyzer.BpmChanged -= _bpmChangedDelegate;
+            _analyzer.MoodChanged -= _moodChangedDelegate;
         }
 
         #endregion

@@ -163,6 +163,9 @@ namespace AudioAnalyzer
         private long lastOnsetMs = long.MinValue / 2;   // for the minimum distance between two onsets
         private double[] bpmMemory;
         private int midBpm;
+
+        private readonly MoodAnalyzer mood = new MoodAnalyzer();
+        private long lastMoodTime;
 	    internal bool halfSpeed = false;
 	    internal bool doubleSpeed = false;
         internal bool favorFastTempo = false;
