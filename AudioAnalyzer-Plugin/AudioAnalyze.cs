@@ -1104,6 +1104,11 @@ namespace AudioAnalyzer
             get { return running; }
         }
 
+        public double OutputBpm
+        {
+            get { return outputBpm; }
+        }
+
         public void ToggleRun()
         {
             toggleRun();

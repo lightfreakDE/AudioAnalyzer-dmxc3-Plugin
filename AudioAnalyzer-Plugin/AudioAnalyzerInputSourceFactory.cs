@@ -27,6 +27,8 @@ namespace AudioAnalyzer
         private readonly List<AASpectrumSource> _spectrumRight = new List<AASpectrumSource>();
         private AAVolumeSource volL, volR;
         private AABeatSource beat;
+        private AABpmSource bpm;
+        private readonly EventHandler _bpmChangedDelegate;
 
         public AudioAnalyzerInputSourceFactory(IAudioAnalyzer analyzer)
         {
@@ -47,6 +49,9 @@ namespace AudioAnalyzer
             analyzer.SpectrumChanged += UpdateSpectrum;
 
             analyzer.SpectrumLayoutChanged += UpdateSpectrumInputs;
+
+            _bpmChangedDelegate = (s, args) => bpm?.SetBpm(_analyzer.OutputBpm);
+            analyzer.BpmChanged += _bpmChangedDelegate;
         }
 
         public async Task CreateInputs()
@@ -57,6 +62,9 @@ namespace AudioAnalyzer
 
                 beat = new AABeatSource();
                 InputManager.getInstance().RegisterSource(beat);
+
+                bpm = new AABpmSource();
+                InputManager.getInstance().RegisterSource(bpm);
 
                 volL = new AAVolumeSource("{384DDEDC-378E-4306-9999-E05632FFF91F}", "Volume L");
                 volR = new AAVolumeSource("{9B3C13BC-9FBF-4b93-A18D-4BEA86616EA8}", "Volume R");
@@ -78,6 +86,7 @@ namespace AudioAnalyzer
                 InputManager.getInstance().UnregisterSources(all);
 
                 beat = null;
+                bpm = null;
                 volL = null;
                 volR = null;
                 _spectrum.Clear();
@@ -170,6 +179,7 @@ namespace AudioAnalyzer
             _analyzer.LevelChanged -= _sendLevelDelegate;
             _analyzer.SpectrumChanged -= UpdateSpectrum;
             _analyzer.SpectrumLayoutChanged -= UpdateSpectrumInputs;
+            _analyzer.BpmChanged -= _bpmChangedDelegate;
         }
 
         #endregion

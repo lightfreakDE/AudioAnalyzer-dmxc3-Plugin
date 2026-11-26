@@ -29,6 +29,9 @@ namespace AudioAnalyzer.Engine
 
         bool IsRunning { get; }
 
+        /// <summary>tempo as sent to DMXControl: half / double speed applied, 0 while unknown</summary>
+        double OutputBpm { get; }
+
         #endregion
 
         #region Transport

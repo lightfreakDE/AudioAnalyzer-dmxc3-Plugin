@@ -141,6 +141,22 @@ namespace AudioAnalyzer
         private const double OctaveSwitchFactor = 1.25;  // 2.0 kept a wrong first octave for good (Ready Aim Fire: 86 instead of 172)
 
         /// <summary>
+        /// tempo as it is sent to DMXControl: detected tempo with half / double speed applied,
+        /// or the generator tempo while the generator is active; 0 while unknown
+        /// </summary>
+        internal double outputBpm
+        {
+            get
+            {
+                if (generatorMode)
+                    return generatorBPM;
+                if (baseBeat <= 0)
+                    return 0;
+                return halfSpeed ? baseBeat / 2.0 : doubleSpeed ? baseBeat * 2.0 : baseBeat;
+            }
+        }
+
+        /// <summary>
         /// Phasenstarres Beat-Raster: richtet das Raster an der Onset-Huellkurve aus und plant den
         /// naechsten generierten Beat. Die Roh-Onsets (auch Achtel und Off-Beats) werden nicht mehr
         /// direkt ausgegeben, solange das Raster laeuft.
