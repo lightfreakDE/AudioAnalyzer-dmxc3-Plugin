@@ -38,6 +38,9 @@ namespace AudioAnalyzer.Engine
 
         void ToggleRun();
 
+        /// <summary>starts or stops the analysis; does nothing if it is in that state already</summary>
+        void SetRunning(bool run);
+
         #endregion
 
         #region Geraet

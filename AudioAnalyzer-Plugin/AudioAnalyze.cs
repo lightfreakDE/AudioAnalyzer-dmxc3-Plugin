@@ -1109,6 +1109,16 @@ namespace AudioAnalyzer
             get { return outputBpm; }
         }
 
+        public void SetRunning(bool run)
+        {
+            // the beat generator has its own start / stop, the analysis stays out of it
+            if (generatorMode)
+                return;
+
+            if (running != run)
+                toggleRun();
+        }
+
         public void ToggleRun()
         {
             toggleRun();

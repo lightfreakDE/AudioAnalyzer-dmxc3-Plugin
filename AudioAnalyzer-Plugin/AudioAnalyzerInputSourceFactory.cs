@@ -5,6 +5,7 @@ using System.Text;
 using AudioAnalyzer.AAEventArgs;
 using AudioAnalyzer.Engine;
 using AudioAnalyzer.Input;
+using Lumos.GUI;
 using Lumos.GUI.Input;
 using Lumos.GUI.Input.v2;
 using org.dmxc.lumos.Kernel.Beat;
@@ -28,6 +29,7 @@ namespace AudioAnalyzer
         private AAVolumeSource volL, volR;
         private AABeatSource beat;
         private AABpmSource bpm;
+        private AAActiveSink activeSink;
         private readonly EventHandler _bpmChangedDelegate;
 
         public AudioAnalyzerInputSourceFactory(IAudioAnalyzer analyzer)
@@ -66,6 +68,9 @@ namespace AudioAnalyzer
                 bpm = new AABpmSource();
                 InputManager.getInstance().RegisterSource(bpm);
 
+                activeSink = new AAActiveSink(SetAnalysisActive);
+                InputManager.getInstance().RegisterSink(activeSink);
+
                 volL = new AAVolumeSource("{384DDEDC-378E-4306-9999-E05632FFF91F}", "Volume L");
                 volR = new AAVolumeSource("{9B3C13BC-9FBF-4b93-A18D-4BEA86616EA8}", "Volume R");
                 InputManager.getInstance().RegisterSource(volL);
@@ -85,13 +90,33 @@ namespace AudioAnalyzer
 
                 InputManager.getInstance().UnregisterSources(all);
 
+                var sinks = InputManager.getInstance().Sinks
+                    .OfType<AAActiveSink>()
+                    .ToList();
+                InputManager.getInstance().UnregisterSinks(sinks);
+
+
                 beat = null;
                 bpm = null;
+                activeSink = null;
                 volL = null;
                 volR = null;
                 _spectrum.Clear();
                 _spectrumRight.Clear();
             });
+        }
+
+        /// <summary>
+        /// "Analysis active" sink: arrives on the thread of the input system, the analysis
+        /// timers live on the GUI thread
+        /// </summary>
+        private void SetAnalysisActive(bool active)
+        {
+            var form = WindowManager.getInstance().MainFormWindow;
+            if (form != null && !form.IsDisposed && form.InvokeRequired)
+                form.BeginInvoke(new Action(() => _analyzer.SetRunning(active)));
+            else
+                _analyzer.SetRunning(active);
         }
 
         private void UpdateSpectrumInputs(object sender, SpectrumCountEventArgs args)
