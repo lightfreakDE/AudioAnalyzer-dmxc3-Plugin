@@ -107,8 +107,6 @@ namespace AudioAnalyzer
 		private int faktor = 6;
         private double minVol = 1.0E-11;
 
-        private int draw = 0;
-
 		private double b;
 		private double avg1 = 1;
 		private double avg2 = 1;

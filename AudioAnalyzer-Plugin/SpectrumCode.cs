@@ -142,7 +142,7 @@ namespace AudioAnalyzer
 
         /// <summary>
         /// computes the additional per-channel ffts. Only sendSpectrum() reads their result,
-        /// so this runs at the output rate instead of every beat tick.
+        /// so they are computed there, on every tick.
         /// </summary>
         private void computeChannelSubbands()
         {

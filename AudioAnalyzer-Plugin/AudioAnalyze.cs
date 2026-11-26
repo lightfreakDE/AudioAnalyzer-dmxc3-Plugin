@@ -303,7 +303,7 @@ namespace AudioAnalyzer
         #region beat
 
         /// <summary>
-        /// Main timer task, computes the beat every 20 ms, level and spectrum every 60 ms.
+        /// Main timer task: beat, level and spectrum on every tick (nominal 20 ms).
         /// </summary>
         void beatTimer_Tick(object sender, EventArgs e)
         {
@@ -316,14 +316,9 @@ namespace AudioAnalyzer
                 // compute Beat
                 ComputeBeat();
 
-                if (draw == 0)
-                {
-                    sendLevel();
-                    sendSpectrum();
-                }
-                draw++;
-                if (draw >= 3)
-                    draw = 0;
+                // level and spectrum on every tick
+                sendLevel();
+                sendSpectrum();
             }
             else
             {
@@ -649,7 +644,6 @@ namespace AudioAnalyzer
             }
 
             // Starts the beat detection
-            draw = 0;
             if (audioStream.StartRecord()) {
                 audioStream.SamplesAvailable += AudioStream_SamplesAvailable;
 
