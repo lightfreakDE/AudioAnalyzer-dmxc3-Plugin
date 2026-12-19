@@ -8,7 +8,6 @@ using Lumos.GUI.Connection;
 using Lumos.GUI.Plugin;
 using Lumos.GUI;
 using Lumos.GUI.Input;
-using org.dmxc.lumos.Kernel.Beat;
 using org.dmxc.lumos.Kernel.Exceptions;
 using org.dmxc.lumos.Kernel.Resource;
 using Lumos.GUI.Resource;
@@ -26,14 +25,14 @@ namespace AudioAnalyzer
         private static readonly LumosResourceMetadata AnalyzerSettings = new LumosResourceMetadata("AudioAnalyzerSettings.xml", EResourceContentType.ManagedTree);
         
         private readonly audioAnalysForm pluginForm;
-        private readonly AudioAnalyzerInputSourceFactory inputFactory;
+        private readonly AudioAnalyzerNodeTypes _nodeTypes;
 
         public AudioAnalyzerPlugin()
             : base(AudioAnalyzerPluginID, "Audio Analyzer")
         {
             pluginForm = new audioAnalysForm();
             
-            inputFactory = new AudioAnalyzerInputSourceFactory(pluginForm);
+            _nodeTypes = new AudioAnalyzerNodeTypes(this, pluginForm);
         }
 
         public override void saveProject(LumosGUIIOContext context)
@@ -44,24 +43,32 @@ namespace AudioAnalyzer
             Lumos.GUI.Resource.ResourceManager.getInstance().SaveResource(EResourceType.Project, r);
         }
 
-        protected async override void initializePlugin()
+        protected override void initializePlugin()
         {
-            // TODO
-            await inputFactory.CreateInputs();
         }
 
         protected override void loadProjectOrEstablished(LumosGUIIOContext context)
         {
             base.loadProjectOrEstablished(context);
 
+            var projectStereo = false;
             if (Lumos.GUI.Resource.ResourceManager.getInstance().ExistsResource(EResourceType.Project, AnalyzerSettings))
             {
                 LumosResource r = Lumos.GUI.Resource.ResourceManager.getInstance().TryLoadResource(EResourceType.Project, AnalyzerSettings);
                 if (r != null && r.ManagedData != null)
                 {
                     this.writeSettingsToAnalyzer(r.ManagedData);
+                    projectStereo = IsStereoSpectrum(r.ManagedData);
                 }
             }
+
+            // Projects without settings are older than the stereo mode
+            _nodeTypes.SetProjectStereo(projectStereo);
+        }
+
+        private static bool IsStereoSpectrum(ManagedTreeItem settings)
+        {
+            return settings.GetChildren("Spectrum").Any(spectrum => spectrum.hasValue<bool>("StereoSpectrum") && spectrum.getValue<bool>("StereoSpectrum"));
         }
 
         public override void closeProject(LumosGUIIOContext context)
@@ -70,10 +77,11 @@ namespace AudioAnalyzer
             {
                 pluginForm.stopAudioAnalysis();
             }
+            _nodeTypes.SetProjectStereo(null);
             base.closeProject(context);
         }
 
-        protected async override void shutdownPlugin()
+        protected override void shutdownPlugin()
         {
             if (pluginForm.running)
             {
@@ -81,11 +89,20 @@ namespace AudioAnalyzer
             }
             this.pluginForm.Close();
             WindowManager.getInstance().RemoveWindow(this.pluginForm);
+            _nodeTypes.Unregister();
         }
 
-        protected async override void startupPlugin()
+        protected override void startupPlugin()
         {
             WindowManager.getInstance().AddWindow(this.pluginForm);
+            _nodeTypes.Register();
+        }
+
+        protected override void DisposePlugin(bool disposing)
+        {
+            base.DisposePlugin(disposing);
+            if (disposing)
+                _nodeTypes.Dispose();
         }
 
         /// <summary>
